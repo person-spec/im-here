@@ -1,0 +1,54 @@
+# GitHub 저장소의 .github/workflows/build-ipa.yml 위치에 두면
+# 올릴 때마다(또는 Actions 탭에서 수동으로) GitHub의 Mac이 서명 없는 .ipa를 만들어 줍니다.
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode 버전 확인
+        run: xcodebuild -version
+
+      - name: XcodeGen 설치
+        run: brew install xcodegen
+
+      - name: Xcode 프로젝트 생성
+        run: xcodegen generate
+
+      - name: 빌드 (서명 없음)
+        shell: bash
+        run: |
+          xcodebuild \
+            -project Imhere.xcodeproj \
+            -scheme Imhere \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            clean build 2>&1 | tee build.log
+
+      - name: IPA 파일 만들기
+        run: |
+          APP=$(find build/Build/Products -name "Imhere.app" -type d | head -n 1)
+          echo "앱 위치: $APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry Imhere.ipa Payload
+
+      - name: IPA 올리기
+        uses: actions/upload-artifact@v4
+        with:
+          name: Imhere-ipa
+          path: Imhere.ipa
+
+      - name: 빌드 실패 시 오류만 모아 보기
+        if: failure()
+        run: grep -E "error:" build.log | sort -u | head -n 40 || true
