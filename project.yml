@@ -1,0 +1,41 @@
+# XcodeGen 설정: GitHub의 Mac 서버가 이 파일로 Xcode 프로젝트를 자동 생성합니다.
+name: Imhere
+
+options:
+  deploymentTarget:
+    iOS: "17.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+
+targets:
+  Imhere:
+    type: application
+    platform: iOS
+    sources:
+      - path: Imhere
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: "위치 기록"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIBackgroundModes:
+          - location
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSLocationWhenInUseUsageDescription: "이동 기록을 저장하기 위해 위치를 사용합니다."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "앱을 닫아도 이동 기록을 남기기 위해 항상 위치를 사용합니다."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ym2748.imhere
+        PRODUCT_NAME: Imhere
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
